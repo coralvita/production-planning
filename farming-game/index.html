@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coral Farm Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .time-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #FF9800;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stage-container {
+            margin-bottom: 15px;
+        }
+
+        .stage-header {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stage-capacity {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .batches {
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 10px;
+            min-height: 80px;
+        }
+
+        .batch {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .batch-info {
+            flex: 1;
+        }
+
+        .batch-species {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .batch-details {
+            font-size: 0.85em;
+            color: #555;
+            margin-top: 3px;
+        }
+
+        .batch-actions button {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+
+        .order {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .order.urgent {
+            border-left-color: #f44336;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .order-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .order-reward {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .order-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .order-progress {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .order-progress-bar {
+            background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .actions-panel {
+            display: grid;
+            gap: 10px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-cost {
+            background: rgba(255,255,255,0.3);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 999;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .cleaning-indicator {
+            display: inline-block;
+            background: #FF9800;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        .help-text {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #1976d2;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>🪸 Coral Farm Simulator</h1>
+            <div class="help-text">
+                Buy broodstock, manage production through 3 stages, clean tanks, and fulfill orders to win!
+            </div>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-label">💰 Money</div>
+                <div class="stat-value" id="money">$1000</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">📅 Day</div>
+                <div class="stat-value" id="day">1</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">📦 Orders Done</div>
+                <div class="stat-value" id="ordersCompleted">0 / 10</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">🏭 Capacity</div>
+                <div class="stat-value" id="capacity">0 / 1000</div>
+            </div>
+        </div>
+
+        <div class="time-controls">
+            <button class="btn-secondary" id="pauseBtn" onclick="togglePause()">⏸️ Pause</button>
+            <button class="btn-secondary" onclick="setSpeed(1)">▶️ Normal</button>
+            <button class="btn-secondary" onclick="setSpeed(2)">⏩ Fast</button>
+            <button class="btn-secondary" onclick="setSpeed(4)">⏭️ Very Fast</button>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>🏭 Production Stages</h2>
+
+                <div class="stage-container">
+                    <div class="stage-header">
+                        <span>🌱 Broodstock (BS) - 28 days</span>
+                        <span class="stage-capacity" id="bs-capacity">0/300</span>
+                    </div>
+                    <div class="batches" id="bs-batches">
+                        <div class="empty-state">No batches yet. Buy broodstock to start!</div>
+                    </div>
+                </div>
+
+                <div class="stage-container">
+                    <div class="stage-header">
+                        <span>🌿 Mid-Finish (MF) - 30 days</span>
+                        <span class="stage-capacity" id="mf-capacity">0/300</span>
+                    </div>
+                    <div class="batches" id="mf-batches">
+                        <div class="empty-state">Empty</div>
+                    </div>
+                </div>
+
+                <div class="stage-container">
+                    <div class="stage-header">
+                        <span>🌳 Final Sale (FS) - 90 days</span>
+                        <span class="stage-capacity" id="fs-capacity">0/300</span>
+                    </div>
+                    <div class="batches" id="fs-batches">
+                        <div class="empty-state">Empty</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>📋 Active Orders</h2>
+                <div id="orders-list">
+                    <div class="empty-state">No active orders</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel actions-panel">
+            <h2>⚡ Actions</h2>
+            <button class="action-button btn-primary" onclick="buyBroodstock()">
+                <span>🛒 Buy Broodstock (100 corals)</span>
+                <span class="action-cost">💰 $200</span>
+            </button>
+            <button class="action-button btn-warning" onclick="cleanTanks()">
+                <span>🧹 Clean All Tanks (unlock capacity)</span>
+                <span class="action-cost">⏱️ 3 days</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Game Over</h2>
+            <p id="modalMessage">Message here</p>
+            <button class="btn-primary" onclick="restartGame()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const game = {
+            money: 1000,
+            day: 1,
+            ordersCompleted: 0,
+            ordersTarget: 10,
+            paused: false,
+            speed: 1,
+            batches: [],
+            orders: [],
+            nextBatchId: 1,
+            nextOrderId: 1,
+            capacity: 1000,
+            usedCapacity: 0,
+            stageCapacities: {
+                BS: 300,
+                MF: 300,
+                FS: 300
+            },
+            usedStageCapacity: {
+                BS: 0,
+                MF: 0,
+                FS: 0
+            },
+            cleaningDaysLeft: 0,
+            cleaningPenalty: 0.5 // Reduce capacity by 50% when dirty
+        };
+
+        const SPECIES = ['PAST', 'APAL', 'APRO'];
+        const STAGE_DURATIONS = {
+            BS: 28,
+            MF: 30,
+            FS: 90
+        };
+
+        // Initialize game
+        function init() {
+            updateUI();
+            generateOrder();
+            generateOrder();
+            startGameLoop();
+        }
+
+        // Game Loop
+        let gameInterval;
+        function startGameLoop() {
+            gameInterval = setInterval(() => {
+                if (!game.paused) {
+                    advanceDay();
+                }
+            }, 1000 / game.speed);
+        }
+
+        function togglePause() {
+            game.paused = !game.paused;
+            const btn = document.getElementById('pauseBtn');
+            btn.textContent = game.paused ? '▶️ Resume' : '⏸️ Pause';
+        }
+
+        function setSpeed(speed) {
+            game.speed = speed;
+            clearInterval(gameInterval);
+            startGameLoop();
+            showNotification(`Speed set to ${speed}x`);
+        }
+
+        function advanceDay() {
+            game.day++;
+
+            // Handle cleaning
+            if (game.cleaningDaysLeft > 0) {
+                game.cleaningDaysLeft--;
+                if (game.cleaningDaysLeft === 0) {
+                    showNotification('✨ Tanks cleaned! Full capacity restored!');
+                }
+            }
+
+            // Process batches
+            game.batches.forEach(batch => {
+                batch.daysInStage++;
+
+                // Check for stage transition
+                if (batch.daysInStage >= STAGE_DURATIONS[batch.stage]) {
+                    if (batch.stage === 'BS') {
+                        // Try to move to MF
+                        if (game.usedStageCapacity.MF + batch.quantity <= getEffectiveCapacity('MF')) {
+                            game.usedStageCapacity.BS -= batch.quantity;
+                            batch.stage = 'MF';
+                            batch.daysInStage = 0;
+                            game.usedStageCapacity.MF += batch.quantity;
+                            showNotification(`Batch ${batch.id} moved to Mid-Finish!`);
+                        }
+                    } else if (batch.stage === 'MF') {
+                        // Try to move to FS
+                        if (game.usedStageCapacity.FS + batch.quantity <= getEffectiveCapacity('FS')) {
+                            game.usedStageCapacity.MF -= batch.quantity;
+                            batch.stage = 'FS';
+                            batch.daysInStage = 0;
+                            game.usedStageCapacity.FS += batch.quantity;
+                            showNotification(`Batch ${batch.id} moved to Final Sale!`);
+                        }
+                    }
+                }
+            });
+
+            // Process orders
+            game.orders.forEach(order => {
+                order.daysLeft--;
+                if (order.daysLeft <= 0) {
+                    // Order expired
+                    game.orders = game.orders.filter(o => o.id !== order.id);
+                    showNotification(`❌ Order ${order.id} expired!`, 'danger');
+                    generateOrder();
+                }
+            });
+
+            // Generate new order occasionally
+            if (game.day % 15 === 0 && game.orders.length < 4) {
+                generateOrder();
+            }
+
+            updateUI();
+            checkWinLose();
+        }
+
+        function getEffectiveCapacity(stage) {
+            const baseCapacity = game.stageCapacities[stage];
+            if (game.cleaningDaysLeft > 0) {
+                return Math.floor(baseCapacity * game.cleaningPenalty);
+            }
+            return baseCapacity;
+        }
+
+        function getTotalEffectiveCapacity() {
+            if (game.cleaningDaysLeft > 0) {
+                return Math.floor(game.capacity * game.cleaningPenalty);
+            }
+            return game.capacity;
+        }
+
+        function buyBroodstock() {
+            const cost = 200;
+            const quantity = 100;
+
+            if (game.money < cost) {
+                showNotification('❌ Not enough money!', 'danger');
+                return;
+            }
+
+            if (game.usedStageCapacity.BS + quantity > getEffectiveCapacity('BS')) {
+                showNotification('❌ Not enough BS capacity!', 'danger');
+                return;
+            }
+
+            if (game.usedCapacity + quantity > getTotalEffectiveCapacity()) {
+                showNotification('❌ Not enough total capacity! Clean tanks!', 'danger');
+                return;
+            }
+
+            const species = SPECIES[Math.floor(Math.random() * SPECIES.length)];
+            const batch = {
+                id: game.nextBatchId++,
+                species: species,
+                quantity: quantity,
+                stage: 'BS',
+                daysInStage: 0,
+                startDay: game.day
+            };
+
+            game.batches.push(batch);
+            game.money -= cost;
+            game.usedCapacity += quantity;
+            game.usedStageCapacity.BS += quantity;
+
+            showNotification(`✅ Bought ${quantity} ${species} broodstock!`);
+            updateUI();
+        }
+
+        function cleanTanks() {
+            if (game.cleaningDaysLeft > 0) {
+                showNotification('❌ Already cleaning!', 'danger');
+                return;
+            }
+
+            game.cleaningDaysLeft = 3;
+            showNotification('🧹 Started cleaning tanks! 3 days...', 'warning');
+            updateUI();
+        }
+
+        function moveBatch(batchId) {
+            const batch = game.batches.find(b => b.id === batchId);
+            if (!batch) return;
+
+            let nextStage, requiredDays;
+            if (batch.stage === 'BS') {
+                nextStage = 'MF';
+                requiredDays = STAGE_DURATIONS.BS;
+            } else if (batch.stage === 'MF') {
+                nextStage = 'FS';
+                requiredDays = STAGE_DURATIONS.MF;
+            } else {
+                return;
+            }
+
+            if (batch.daysInStage < requiredDays) {
+                showNotification(`❌ Not ready yet! Need ${requiredDays - batch.daysInStage} more days`, 'danger');
+                return;
+            }
+
+            if (game.usedStageCapacity[nextStage] + batch.quantity > getEffectiveCapacity(nextStage)) {
+                showNotification(`❌ Not enough ${nextStage} capacity!`, 'danger');
+                return;
+            }
+
+            game.usedStageCapacity[batch.stage] -= batch.quantity;
+            batch.stage = nextStage;
+            batch.daysInStage = 0;
+            game.usedStageCapacity[nextStage] += batch.quantity;
+
+            showNotification(`✅ Moved batch ${batch.id} to ${nextStage}!`);
+            updateUI();
+        }
+
+        function fulfillOrder(orderId) {
+            const order = game.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            // Check if we have enough FS batches of the right species
+            const availableBatches = game.batches.filter(
+                b => b.stage === 'FS' &&
+                b.species === order.species &&
+                b.daysInStage >= STAGE_DURATIONS.FS
+            );
+
+            let totalAvailable = availableBatches.reduce((sum, b) => sum + b.quantity, 0);
+
+            if (totalAvailable < order.quantity) {
+                showNotification(`❌ Not enough ${order.species}! Have ${totalAvailable}, need ${order.quantity}`, 'danger');
+                return;
+            }
+
+            // Remove batches to fulfill order
+            let remaining = order.quantity;
+            for (let batch of availableBatches) {
+                if (remaining <= 0) break;
+
+                if (batch.quantity <= remaining) {
+                    remaining -= batch.quantity;
+                    game.usedCapacity -= batch.quantity;
+                    game.usedStageCapacity.FS -= batch.quantity;
+                    game.batches = game.batches.filter(b => b.id !== batch.id);
+                } else {
+                    batch.quantity -= remaining;
+                    game.usedCapacity -= remaining;
+                    game.usedStageCapacity.FS -= remaining;
+                    remaining = 0;
+                }
+            }
+
+            // Reward player
+            game.money += order.reward;
+            game.ordersCompleted++;
+            game.orders = game.orders.filter(o => o.id !== orderId);
+
+            showNotification(`✅ Order completed! +$${order.reward}!`);
+            generateOrder();
+            updateUI();
+        }
+
+        function generateOrder() {
+            const species = SPECIES[Math.floor(Math.random() * SPECIES.length)];
+            const quantity = 50 + Math.floor(Math.random() * 100);
+            const daysLeft = 30 + Math.floor(Math.random() * 40);
+            const reward = Math.floor(quantity * (2 + Math.random() * 2));
+
+            const order = {
+                id: game.nextOrderId++,
+                species: species,
+                quantity: quantity,
+                daysLeft: daysLeft,
+                reward: reward
+            };
+
+            game.orders.push(order);
+            updateUI();
+        }
+
+        function checkWinLose() {
+            if (game.money < 0) {
+                endGame(false, 'Bankruptcy! You ran out of money.');
+            } else if (game.ordersCompleted >= game.ordersTarget) {
+                endGame(true, `Congratulations! You completed ${game.ordersTarget} orders!`);
+            }
+        }
+
+        function endGame(won, message) {
+            game.paused = true;
+            const modal = document.getElementById('gameOverModal');
+            const title = document.getElementById('modalTitle');
+            const msg = document.getElementById('modalMessage');
+
+            if (won) {
+                title.textContent = '🎉 Victory!';
+                title.style.color = '#4CAF50';
+            } else {
+                title.textContent = '💀 Game Over';
+                title.style.color = '#f44336';
+            }
+
+            msg.textContent = message;
+            modal.classList.add('active');
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        function updateUI() {
+            // Stats
+            document.getElementById('money').textContent = `$${game.money}`;
+            document.getElementById('day').textContent = game.day;
+            document.getElementById('ordersCompleted').textContent = `${game.ordersCompleted} / ${game.ordersTarget}`;
+            document.getElementById('capacity').textContent = `${game.usedCapacity} / ${getTotalEffectiveCapacity()}`;
+
+            // Stage capacities
+            document.getElementById('bs-capacity').textContent =
+                `${game.usedStageCapacity.BS}/${getEffectiveCapacity('BS')}${game.cleaningDaysLeft > 0 ? ' 🧹' : ''}`;
+            document.getElementById('mf-capacity').textContent =
+                `${game.usedStageCapacity.MF}/${getEffectiveCapacity('MF')}${game.cleaningDaysLeft > 0 ? ' 🧹' : ''}`;
+            document.getElementById('fs-capacity').textContent =
+                `${game.usedStageCapacity.FS}/${getEffectiveCapacity('FS')}${game.cleaningDaysLeft > 0 ? ' 🧹' : ''}`;
+
+            // Batches
+            renderBatches('BS', 'bs-batches');
+            renderBatches('MF', 'mf-batches');
+            renderBatches('FS', 'fs-batches');
+
+            // Orders
+            renderOrders();
+        }
+
+        function renderBatches(stage, containerId) {
+            const container = document.getElementById(containerId);
+            const batches = game.batches.filter(b => b.stage === stage);
+
+            if (batches.length === 0) {
+                container.innerHTML = '<div class="empty-state">Empty</div>';
+                return;
+            }
+
+            container.innerHTML = batches.map(batch => {
+                const progress = Math.min(100, (batch.daysInStage / STAGE_DURATIONS[stage]) * 100);
+                const isReady = batch.daysInStage >= STAGE_DURATIONS[stage];
+                const canMove = stage !== 'FS';
+
+                return `
+                    <div class="batch">
+                        <div class="batch-info">
+                            <div class="batch-species">${batch.species} #${batch.id}</div>
+                            <div class="batch-details">
+                                ${batch.quantity} corals • Day ${batch.daysInStage}/${STAGE_DURATIONS[stage]}
+                                ${isReady ? ' • ✅ Ready!' : ''}
+                            </div>
+                        </div>
+                        <div class="batch-actions">
+                            ${canMove && isReady ?
+                                `<button class="btn-primary" onclick="moveBatch(${batch.id})">Move →</button>`
+                                : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list');
+
+            if (game.orders.length === 0) {
+                container.innerHTML = '<div class="empty-state">No active orders</div>';
+                return;
+            }
+
+            container.innerHTML = game.orders.map(order => {
+                // Calculate how many we have
+                const availableBatches = game.batches.filter(
+                    b => b.stage === 'FS' &&
+                    b.species === order.species &&
+                    b.daysInStage >= STAGE_DURATIONS.FS
+                );
+                const available = availableBatches.reduce((sum, b) => sum + b.quantity, 0);
+                const progress = Math.min(100, (available / order.quantity) * 100);
+                const isUrgent = order.daysLeft <= 10;
+
+                return `
+                    <div class="order ${isUrgent ? 'urgent' : ''}">
+                        <div class="order-header">
+                            <div class="order-title">Order #${order.id} - ${order.species}</div>
+                            <div class="order-reward">💰 $${order.reward}</div>
+                        </div>
+                        <div class="order-details">
+                            Need: ${order.quantity} corals • Have: ${available} • Days left: ${order.daysLeft}
+                        </div>
+                        <div class="order-progress">
+                            <div class="order-progress-bar" style="width: ${progress}%">
+                                ${progress.toFixed(0)}%
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="fulfillOrder(${order.id})"
+                                style="width: 100%; margin-top: 5px;"
+                                ${available < order.quantity ? 'disabled' : ''}>
+                            ${available >= order.quantity ? '✅ Fulfill Order' : '❌ Not Enough Stock'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+
+            if (type === 'danger') {
+                notif.style.background = '#f44336';
+            } else if (type === 'warning') {
+                notif.style.background = '#FF9800';
+            }
+
+            notif.textContent = message;
+            document.body.appendChild(notif);
+
+            setTimeout(() => {
+                notif.remove();
+            }, 3000);
+        }
+
+        // Start the game
+        init();
+    </script>
+</body>
+</html>
