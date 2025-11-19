@@ -46,7 +46,40 @@ Complete 10 orders before going bankrupt!
 - 📦 Order system with deadlines and rewards
 - 🏭 Capacity management across 3 production stages
 - 💰 Resource management (money vs production capacity)
+- ⚙️ **Comprehensive settings system** - customize all game parameters
+- 💾 Settings persistence - your preferences are saved
 - 📱 Mobile-friendly responsive design
+
+## ⚙️ Customizable Settings
+
+Click the **Settings** button to customize your game experience:
+
+### Economy
+- Starting money
+- Broodstock cost and quantity
+- Orders needed to win
+
+### Cycle Times
+- Broodstock (BS) duration
+- Mid-Finish (MF) duration
+- Final Sale (FS) duration
+
+### Capacity
+- Total farm capacity
+- Per-stage capacities (BS, MF, FS)
+
+### Cleaning
+- Cleaning duration
+- Capacity penalty when dirty
+
+### Orders
+- Order quantity ranges
+- Deadline ranges
+- Reward multiplier
+- Order generation frequency
+- Max simultaneous orders
+
+**Note:** Changes to settings require a game restart to apply. Your settings are automatically saved to your browser's localStorage.
 
 ## Technical Details
 - Pure HTML/CSS/JavaScript - no dependencies
