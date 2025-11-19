@@ -384,6 +384,68 @@
             margin-bottom: 15px;
             border-left: 4px solid #2196F3;
         }
+
+        .settings-modal .modal-content {
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .settings-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .settings-section {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .settings-section h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .settings-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-info {
+            background: #9C27B0;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -419,6 +481,7 @@
             <button class="btn-secondary" onclick="setSpeed(1)">▶️ Normal</button>
             <button class="btn-secondary" onclick="setSpeed(2)">⏩ Fast</button>
             <button class="btn-secondary" onclick="setSpeed(4)">⏭️ Very Fast</button>
+            <button class="btn-info" onclick="openSettings()">⚙️ Settings</button>
         </div>
 
         <div class="main-content">
@@ -427,7 +490,7 @@
 
                 <div class="stage-container">
                     <div class="stage-header">
-                        <span>🌱 Broodstock (BS) - 28 days</span>
+                        <span id="bs-header">🌱 Broodstock (BS) - 28 days</span>
                         <span class="stage-capacity" id="bs-capacity">0/300</span>
                     </div>
                     <div class="batches" id="bs-batches">
@@ -437,7 +500,7 @@
 
                 <div class="stage-container">
                     <div class="stage-header">
-                        <span>🌿 Mid-Finish (MF) - 30 days</span>
+                        <span id="mf-header">🌿 Mid-Finish (MF) - 30 days</span>
                         <span class="stage-capacity" id="mf-capacity">0/300</span>
                     </div>
                     <div class="batches" id="mf-batches">
@@ -447,7 +510,7 @@
 
                 <div class="stage-container">
                     <div class="stage-header">
-                        <span>🌳 Final Sale (FS) - 90 days</span>
+                        <span id="fs-header">🌳 Final Sale (FS) - 90 days</span>
                         <span class="stage-capacity" id="fs-capacity">0/300</span>
                     </div>
                     <div class="batches" id="fs-batches">
@@ -466,18 +529,18 @@
 
         <div class="panel actions-panel">
             <h2>⚡ Actions</h2>
-            <button class="action-button btn-primary" onclick="buyBroodstock()">
-                <span>🛒 Buy Broodstock (100 corals)</span>
-                <span class="action-cost">💰 $200</span>
+            <button class="action-button btn-primary" onclick="buyBroodstock()" id="buy-button">
+                <span id="buy-button-text">🛒 Buy Broodstock (100 corals)</span>
+                <span class="action-cost" id="buy-button-cost">💰 $200</span>
             </button>
-            <button class="action-button btn-warning" onclick="cleanTanks()">
+            <button class="action-button btn-warning" onclick="cleanTanks()" id="clean-button">
                 <span>🧹 Clean All Tanks (unlock capacity)</span>
-                <span class="action-cost">⏱️ 3 days</span>
+                <span class="action-cost" id="clean-button-cost">⏱️ 3 days</span>
             </button>
         </div>
     </div>
 
-    <!-- Modal -->
+    <!-- Game Over Modal -->
     <div class="modal" id="gameOverModal">
         <div class="modal-content">
             <h2 id="modalTitle">Game Over</h2>
@@ -486,7 +549,164 @@
         </div>
     </div>
 
+    <!-- Settings Modal -->
+    <div class="modal settings-modal" id="settingsModal">
+        <div class="modal-content">
+            <h2>⚙️ Game Settings</h2>
+            <div class="settings-form">
+                <div class="settings-section">
+                    <h3>💰 Economy</h3>
+                    <div class="form-group">
+                        <label>Starting Money:</label>
+                        <input type="number" id="setting-startMoney" min="0" value="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Broodstock Cost:</label>
+                        <input type="number" id="setting-broodstockCost" min="1" value="200">
+                    </div>
+                    <div class="form-group">
+                        <label>Broodstock Quantity:</label>
+                        <input type="number" id="setting-broodstockQty" min="1" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Orders to Win:</label>
+                        <input type="number" id="setting-ordersTarget" min="1" value="10">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>⏱️ Cycle Times (Days)</h3>
+                    <div class="form-group">
+                        <label>Broodstock (BS):</label>
+                        <input type="number" id="setting-bsCycle" min="1" value="28">
+                    </div>
+                    <div class="form-group">
+                        <label>Mid-Finish (MF):</label>
+                        <input type="number" id="setting-mfCycle" min="1" value="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Final Sale (FS):</label>
+                        <input type="number" id="setting-fsCycle" min="1" value="90">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>🏭 Capacity</h3>
+                    <div class="form-group">
+                        <label>Total Farm Capacity:</label>
+                        <input type="number" id="setting-totalCapacity" min="1" value="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>BS Stage Capacity:</label>
+                        <input type="number" id="setting-bsCapacity" min="1" value="300">
+                    </div>
+                    <div class="form-group">
+                        <label>MF Stage Capacity:</label>
+                        <input type="number" id="setting-mfCapacity" min="1" value="300">
+                    </div>
+                    <div class="form-group">
+                        <label>FS Stage Capacity:</label>
+                        <input type="number" id="setting-fsCapacity" min="1" value="300">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>🧹 Cleaning</h3>
+                    <div class="form-group">
+                        <label>Cleaning Duration (Days):</label>
+                        <input type="number" id="setting-cleanDuration" min="1" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirty Capacity (%):</label>
+                        <input type="number" id="setting-dirtyCapacity" min="1" max="100" value="50">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>📦 Orders</h3>
+                    <div class="form-group">
+                        <label>Min Order Quantity:</label>
+                        <input type="number" id="setting-orderMinQty" min="1" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Order Quantity:</label>
+                        <input type="number" id="setting-orderMaxQty" min="1" value="150">
+                    </div>
+                    <div class="form-group">
+                        <label>Min Days to Complete:</label>
+                        <input type="number" id="setting-orderMinDays" min="1" value="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Days to Complete:</label>
+                        <input type="number" id="setting-orderMaxDays" min="1" value="70">
+                    </div>
+                    <div class="form-group">
+                        <label>Reward Per Coral ($):</label>
+                        <input type="number" id="setting-rewardMultiplier" min="0.1" step="0.1" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>New Order Frequency (Days):</label>
+                        <input type="number" id="setting-orderFrequency" min="1" value="15">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Active Orders:</label>
+                        <input type="number" id="setting-maxOrders" min="1" value="4">
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-buttons">
+                <button class="btn-danger" onclick="resetSettings()">🔄 Reset to Defaults</button>
+                <button class="btn-secondary" onclick="closeSettings()">❌ Cancel</button>
+                <button class="btn-primary" onclick="saveSettings()">💾 Save & Apply</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Default Settings
+        const DEFAULT_SETTINGS = {
+            startMoney: 1000,
+            broodstockCost: 200,
+            broodstockQty: 100,
+            ordersTarget: 10,
+            bsCycle: 28,
+            mfCycle: 30,
+            fsCycle: 90,
+            totalCapacity: 1000,
+            bsCapacity: 300,
+            mfCapacity: 300,
+            fsCapacity: 300,
+            cleanDuration: 3,
+            dirtyCapacity: 50,
+            orderMinQty: 50,
+            orderMaxQty: 150,
+            orderMinDays: 30,
+            orderMaxDays: 70,
+            rewardMultiplier: 3,
+            orderFrequency: 15,
+            maxOrders: 4
+        };
+
+        // Load settings from localStorage or use defaults
+        let settings = { ...DEFAULT_SETTINGS };
+
+        function loadSettings() {
+            const saved = localStorage.getItem('coralFarmSettings');
+            if (saved) {
+                try {
+                    settings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+                } catch (e) {
+                    console.error('Failed to load settings:', e);
+                    settings = { ...DEFAULT_SETTINGS };
+                }
+            }
+        }
+
+        function saveSettingsToStorage() {
+            localStorage.setItem('coralFarmSettings', JSON.stringify(settings));
+        }
+
         // Game State
         const game = {
             money: 1000,
@@ -516,7 +736,7 @@
         };
 
         const SPECIES = ['PAST', 'APAL', 'APRO'];
-        const STAGE_DURATIONS = {
+        let STAGE_DURATIONS = {
             BS: 28,
             MF: 30,
             FS: 90
@@ -524,10 +744,79 @@
 
         // Initialize game
         function init() {
+            loadSettings();
+            applySettings();
             updateUI();
             generateOrder();
             generateOrder();
             startGameLoop();
+        }
+
+        function applySettings() {
+            game.money = settings.startMoney;
+            game.ordersTarget = settings.ordersTarget;
+            game.capacity = settings.totalCapacity;
+            game.stageCapacities.BS = settings.bsCapacity;
+            game.stageCapacities.MF = settings.mfCapacity;
+            game.stageCapacities.FS = settings.fsCapacity;
+            game.cleaningPenalty = settings.dirtyCapacity / 100;
+            STAGE_DURATIONS.BS = settings.bsCycle;
+            STAGE_DURATIONS.MF = settings.mfCycle;
+            STAGE_DURATIONS.FS = settings.fsCycle;
+        }
+
+        function openSettings() {
+            game.paused = true;
+            const modal = document.getElementById('settingsModal');
+
+            // Populate form with current settings
+            Object.keys(settings).forEach(key => {
+                const input = document.getElementById(`setting-${key}`);
+                if (input) {
+                    input.value = settings[key];
+                }
+            });
+
+            modal.classList.add('active');
+        }
+
+        function closeSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('active');
+        }
+
+        function saveSettings() {
+            // Read values from form
+            Object.keys(settings).forEach(key => {
+                const input = document.getElementById(`setting-${key}`);
+                if (input) {
+                    const value = parseFloat(input.value);
+                    if (!isNaN(value)) {
+                        settings[key] = value;
+                    }
+                }
+            });
+
+            saveSettingsToStorage();
+            closeSettings();
+            showNotification('⚙️ Settings saved! Restart game to apply.', 'warning');
+        }
+
+        function resetSettings() {
+            if (confirm('Reset all settings to defaults?')) {
+                settings = { ...DEFAULT_SETTINGS };
+                saveSettingsToStorage();
+
+                // Populate form with defaults
+                Object.keys(settings).forEach(key => {
+                    const input = document.getElementById(`setting-${key}`);
+                    if (input) {
+                        input.value = settings[key];
+                    }
+                });
+
+                showNotification('✅ Settings reset to defaults!');
+            }
         }
 
         // Game Loop
@@ -604,7 +893,7 @@
             });
 
             // Generate new order occasionally
-            if (game.day % 15 === 0 && game.orders.length < 4) {
+            if (game.day % settings.orderFrequency === 0 && game.orders.length < settings.maxOrders) {
                 generateOrder();
             }
 
@@ -628,8 +917,8 @@
         }
 
         function buyBroodstock() {
-            const cost = 200;
-            const quantity = 100;
+            const cost = settings.broodstockCost;
+            const quantity = settings.broodstockQty;
 
             if (game.money < cost) {
                 showNotification('❌ Not enough money!', 'danger');
@@ -671,8 +960,8 @@
                 return;
             }
 
-            game.cleaningDaysLeft = 3;
-            showNotification('🧹 Started cleaning tanks! 3 days...', 'warning');
+            game.cleaningDaysLeft = settings.cleanDuration;
+            showNotification(`🧹 Started cleaning tanks! ${settings.cleanDuration} days...`, 'warning');
             updateUI();
         }
 
@@ -758,9 +1047,11 @@
 
         function generateOrder() {
             const species = SPECIES[Math.floor(Math.random() * SPECIES.length)];
-            const quantity = 50 + Math.floor(Math.random() * 100);
-            const daysLeft = 30 + Math.floor(Math.random() * 40);
-            const reward = Math.floor(quantity * (2 + Math.random() * 2));
+            const qtyRange = settings.orderMaxQty - settings.orderMinQty;
+            const quantity = settings.orderMinQty + Math.floor(Math.random() * qtyRange);
+            const daysRange = settings.orderMaxDays - settings.orderMinDays;
+            const daysLeft = settings.orderMinDays + Math.floor(Math.random() * daysRange);
+            const reward = Math.floor(quantity * settings.rewardMultiplier);
 
             const order = {
                 id: game.nextOrderId++,
@@ -811,6 +1102,11 @@
             document.getElementById('ordersCompleted').textContent = `${game.ordersCompleted} / ${game.ordersTarget}`;
             document.getElementById('capacity').textContent = `${game.usedCapacity} / ${getTotalEffectiveCapacity()}`;
 
+            // Stage headers with cycle times
+            document.getElementById('bs-header').textContent = `🌱 Broodstock (BS) - ${STAGE_DURATIONS.BS} days`;
+            document.getElementById('mf-header').textContent = `🌿 Mid-Finish (MF) - ${STAGE_DURATIONS.MF} days`;
+            document.getElementById('fs-header').textContent = `🌳 Final Sale (FS) - ${STAGE_DURATIONS.FS} days`;
+
             // Stage capacities
             document.getElementById('bs-capacity').textContent =
                 `${game.usedStageCapacity.BS}/${getEffectiveCapacity('BS')}${game.cleaningDaysLeft > 0 ? ' 🧹' : ''}`;
@@ -818,6 +1114,11 @@
                 `${game.usedStageCapacity.MF}/${getEffectiveCapacity('MF')}${game.cleaningDaysLeft > 0 ? ' 🧹' : ''}`;
             document.getElementById('fs-capacity').textContent =
                 `${game.usedStageCapacity.FS}/${getEffectiveCapacity('FS')}${game.cleaningDaysLeft > 0 ? ' 🧹' : ''}`;
+
+            // Action buttons
+            document.getElementById('buy-button-text').textContent = `🛒 Buy Broodstock (${settings.broodstockQty} corals)`;
+            document.getElementById('buy-button-cost').textContent = `💰 $${settings.broodstockCost}`;
+            document.getElementById('clean-button-cost').textContent = `⏱️ ${settings.cleanDuration} days`;
 
             // Batches
             renderBatches('BS', 'bs-batches');
